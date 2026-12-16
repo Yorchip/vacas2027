@@ -761,13 +761,33 @@
                     headers,
                     body: JSON.stringify(body)
                 });
-                if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+                if (putRes.status === 409) {
+                    const retryRes = await fetch(`${url}?t=${Date.now()}`, { headers });
+                    if (retryRes.ok) {
+                        const latest = await retryRes.json();
+                        body.sha = latest.sha;
+                        const putRetry = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+                        if (putRetry.ok) {
+                            const putRetryData = await putRetry.json();
+                            if (putRetryData.content && putRetryData.content.sha) lastKnownSha = putRetryData.content.sha;
+                            setSyncBadge('ok', 'GitHub Sync');
+                            return;
+                        }
+                    }
+                }
+                if (!putRes.ok) {
+                    let detail = `HTTP ${putRes.status}`;
+                    if (putRes.status === 401) detail = '401: Token inválido o caducado';
+                    else if (putRes.status === 403) detail = '403: Token sin permiso Contents (Read & Write)';
+                    else if (putRes.status === 404) detail = '404: Usuario o repositorio no encontrado';
+                    throw new Error(detail);
+                }
                 const putData = await putRes.json();
                 if (putData.content && putData.content.sha) lastKnownSha = putData.content.sha;
                 setSyncBadge('ok', 'GitHub Sync');
             } catch (err) {
                 setSyncBadge('error', 'Error al guardar');
-                showToast('Error al guardar en GitHub (revisa Token)', '⚠️');
+                showToast(`Error GitHub → ${err.message}`, '⚠️');
             }
         }
 
@@ -1229,47 +1249,13 @@
             ghConfig.token = document.getElementById('ghTokenInput').value.trim();
             localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
             closeGithubModal();
-            await pullFromGithub(true);
-        }
-
-        function disconnectGithub() {
-            ghConfig = { owner: '', repo: '', path: 'datos.json', token: '' };
-            localStorage.removeItem(GH_CONFIG_KEY);
-            setSyncBadge('local', 'Local');
-            closeGithubModal();
-            showToast('Desconectado de GitHub', '🔌');
-        }
-
-        function requireAdmin(actionFn) {
-            if (isAdminUnlocked) {
-                actionFn();
+            if (!ghConfig.token) {
+                showToast('Falta pegar el Personal Access Token', '⚠️');
                 return;
             }
-            pendingAdminAction = actionFn;
-            document.getElementById('adminPinInput').value = '';
-            document.getElementById('pinErrorMsg').classList.add('hidden');
-            document.getElementById('pinModal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('adminPinInput').focus(), 50);
-        }
-
-        function closePinModal() {
-            document.getElementById('pinModal').classList.add('hidden');
-            pendingAdminAction = null;
-        }
-
-        function verifyAdminPin() {
-            const val = document.getElementById('adminPinInput').value.trim();
-            if (val === '2027') {
-                isAdminUnlocked = true;
-                closePinModal();
-                renderAll();
-                if (typeof pendingAdminAction === 'function') {
-                    const fn = pendingAdminAction;
-                    pendingAdminAction = null;
-                    fn();
-                }
-            } else {
-                document.getElementById('pinErrorMsg').classList.remove('hidden');
+            await pullFromGithub(true);
+            if (ghConfig.owner && ghConfig.repo && ghConfig.token) {
+                await pushToGithub();
             }
         }
 
