@@ -395,10 +395,28 @@
             const jan1 = Date.UTC(2027, 0, 1);
             const dayIndex = Math.floor((utc - jan1) / 86400000);
             if (dayIndex < 3) return 'T';
-            const cycleIdx = Math.floor((dayIndex - 3) / 7);
-            if (cycleIdx % 2 === 0) return 'D';
-            const workBlockNum = Math.floor(cycleIdx / 2);
-            return (workBlockNum % 2 === 0) ? 'T' : 'M';
+
+            // Cambio de cadencia en abril (semana del 19 de abril, dayIndex = 108):
+            // Tras 15 bloques de 7 días (dayIndex 3..107), en abril se hace un 4x4
+            // que invierte la cadencia y retoma el ritmo 7x7 a partir del lunes 26 de abril (dayIndex = 115).
+            if (dayIndex < 108) {
+                const cycleIdx = Math.floor((dayIndex - 3) / 7);
+                if (cycleIdx % 2 === 0) return 'D';
+                const workBlockNum = Math.floor(cycleIdx / 2);
+                return (workBlockNum % 2 === 0) ? 'T' : 'M';
+            }
+
+            // Semana de inversión 4x4 (19 al 25 de abril): 4 días de trabajo (T) + 3 días de descanso (D)
+            if (dayIndex < 115) {
+                return (dayIndex - 108) < 4 ? 'T' : 'D';
+            }
+
+            // A partir del 26 de abril (dayIndex >= 115) se retoma el 7x7 con la cadencia invertida
+            // (de modo que la semana del 21 de junio es de trabajo)
+            const postCycleIdx = Math.floor((dayIndex - 115) / 7);
+            if (postCycleIdx % 2 === 1) return 'D';
+            const postWorkBlockNum = Math.floor(postCycleIdx / 2);
+            return (postWorkBlockNum % 2 === 0) ? 'M' : 'T';
         }
 
         function isRestrictedDate(dateObj) {
