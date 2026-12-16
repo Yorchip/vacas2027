@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T15:36:42.283Z",
+  "updatedAt": "2026-12-16T17:37:18.756Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -26,6 +26,15 @@
     "814187": "952795a1f797b5c993ffc5d074b143eae036a499995e63f3dbd56ebba4e4ed9d",
     "814263": "afd0df92f8c4c962f5d0a303b9cf4c620f52a2a8d4442cc777bb2b3f291b6e0d"
   },
-  "bookings": {},
-  "logs": []
+  "bookings": {
+    "W26": [
+      2
+    ]
+  },
+  "logs": [
+    {
+      "time": "16/12 18:37",
+      "text": "23057 - Edu pidió Sem 26 (Semana del 21 al 27 de Junio)"
+    }
+  ]
 }
