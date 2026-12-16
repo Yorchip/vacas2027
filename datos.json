@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T17:37:18.756Z",
+  "updatedAt": "2026-12-16T17:38:25.789Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -28,10 +28,15 @@
   },
   "bookings": {
     "W26": [
-      2
+      2,
+      8
     ]
   },
   "logs": [
+    {
+      "time": "16/12 18:38",
+      "text": "23241 - Esther pidió Sem 26 (Semana del 21 al 27 de Junio)"
+    },
     {
       "time": "16/12 18:37",
       "text": "23057 - Edu pidió Sem 26 (Semana del 21 al 27 de Junio)"
