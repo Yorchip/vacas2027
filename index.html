@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuadrante Vacaciones 2027 (7x7)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+    <!-- PANTALLA DE ACCESO POR NÚMERO DE EMPLEADO Y CONTRASEÑA -->
+    <div id="loginOverlay" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-5 text-center">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-extrabold text-lg mb-2 shadow-lg">2027</div>
+                <h2 class="text-lg font-extrabold tracking-tight">Cuadrante de Vacaciones</h2>
+                <p class="text-xs text-slate-400 mt-1">Introduce tu número y tu contraseña personal</p>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label for="employeeCodeInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Número de empleado</label>
+                    <input type="text" id="employeeCodeInput" placeholder="Ej: 20647" autocomplete="off"
+                           class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg font-extrabold tracking-wider text-slate-900 focus:outline-none focus:border-blue-600"
+                           onkeydown="if(event.key==='Enter') document.getElementById('employeePassInput').focus()">
+                </div>
+                <div>
+                    <label for="employeePassInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Contraseña</label>
+                    <input type="password" id="employeePassInput" placeholder="••••" autocomplete="off"
+                           class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg font-extrabold tracking-widest text-slate-900 focus:outline-none focus:border-blue-600"
+                           onkeydown="if(event.key==='Enter') loginWithCode()">
+                </div>
+                <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 text-center">Número de empleado o contraseña incorrectos.</p>
+                <button onclick="loginWithCode()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-md transition cursor-pointer text-sm">
+                    Entrar al Cuadrante
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABECERA PRINCIPAL -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <!-- Fila Superior: Identidad + Acciones -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-blue-600 text-white font-extrabold px-2.5 py-1 rounded-lg text-xs sm:text-sm tracking-wide shadow">
+                        2027 · 7x7
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">Vacaciones</h1>
+                            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                <span id="syncStatusText">Local</span>
+                            </span>
+                        </div>
+                        <p id="loggedUserLabel" class="text-[11px] text-slate-300 font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Botones visibles para todos -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="pullFromGithub(true)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" title="Actualizar datos desde la nube">
+                        🔄 Actualizar
+                    </button>
+                    <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer" title="Cambiar de usuario">
+                        Salir
+                    </button>
+                </div>
+            </div>
+
+            <!-- BARRA EXCLUSIVA DEL ADMINISTRADOR -->
+            <div id="adminToolbar" class="hidden mt-2 pt-2 border-t border-slate-800 flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    🔓 Admin
+                </span>
+
+                <div class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
+                    <label for="activeUserSelect" class="text-[11px] text-slate-300 font-medium">Actuar como:</label>
+                    <select id="activeUserSelect" onchange="changeActiveUser(this.value)" class="bg-slate-900 text-white text-xs font-semibold rounded px-2 py-0.5 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                </div>
+
+                <button onclick="openGithubModal()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white transition cursor-pointer">
+                    GitHub JSON
+                </button>
+                <button onclick="openLogModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                    📜 Historial
+                </button>
+                <button onclick="openTeamModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                    🔑 Equipo y Claves
+                </button>
+                <button onclick="copyShareLink()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition cursor-pointer">
+                    🔗 Compartir Enlace
+                </button>
+                <button onclick="openDataModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                    Excel / Datos
+                </button>
+            </div>
+        </div>
+
+        <!-- BANNER FIJO DE MESES (SIEMPRE VISIBLE ARRIBA) -->
+        <div class="bg-slate-800 border-t border-slate-700/80 shadow-inner">
+            <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-1 overflow-x-auto">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">Ir a:</span>
+                <button onclick="scrollToMonth(0)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Ene</button>
+                <button onclick="scrollToMonth(1)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Feb</button>
+                <button onclick="scrollToMonth(2)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Mar</button>
+                <button onclick="scrollToMonth(3)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Abr</button>
+                <button onclick="scrollToMonth(4)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">May</button>
+                <button onclick="scrollToMonth(5)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Jun</button>
+                <button onclick="scrollToMonth(6)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Jul</button>
+                <button onclick="scrollToMonth(7)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Ago</button>
+                <button onclick="scrollToMonth(8)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Sep</button>
+                <button onclick="scrollToMonth(9)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Oct</button>
+                <button onclick="scrollToMonth(10)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Nov</button>
+                <button onclick="scrollToMonth(11)" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-700/80 hover:bg-blue-600 text-slate-100 shrink-0 transition cursor-pointer">Dic</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- BARRA DE LEYENDA, MODOS DE VISTA Y FILTROS -->
+    <section class="max-w-6xl mx-auto px-3 sm:px-6 mt-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <!-- Leyenda compacta -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Libre
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-semibold border border-blue-200">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 1-2: Azul
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-100 text-red-800 font-semibold border border-red-200">
+                    <span class="w-2 h-2 rounded-full bg-red-600"></span> +3: Rojo
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-semibold border border-amber-300">
+                    D: Descanso
+                </span>
+            </div>
+
+            <!-- Selector de Vista (Compacta vs Año Completo) + Filtros -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setViewMode('TABLE')" id="view-TABLE" class="px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer">
+                    📋 Lista compacta
+                </button>
+                <button onclick="setViewMode('YEAR')" id="view-YEAR" class="px-2.5 py-1 rounded-lg font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+                    🗓️ Año completo
+                </button>
+                <span class="text-slate-300 mx-0.5 hidden sm:inline">|</span>
+                <button onclick="setFilter('ALL')" id="filter-ALL" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white transition cursor-pointer">
+                    Todas (<span id="count-all">52</span>)
+                </button>
+                <button onclick="setFilter('FREE')" id="filter-FREE" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+                    Libres (<span id="count-free">0</span>)
+                </button>
+                <button onclick="setFilter('MINE')" id="filter-MINE" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                    Mías (<span id="count-mine">0</span>/4)
+                </button>
+                <button onclick="setFilter('CONFLICT')" id="filter-CONFLICT" class="px-2.5 py-1 rounded-lg font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition cursor-pointer">
+                    Conflictos (<span id="count-conflict">0</span>)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENEDOR PRINCIPAL: VISTA COMPACTA O VISTA AÑO COMPLETO -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 mt-2.5">
+        <!-- Vista 1: Tabla Compacta "Todo de una" -->
+        <div id="compactTableWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800 text-slate-200 text-[11px] uppercase tracking-wider border-b border-slate-700">
+                            <th class="py-2 px-2.5 font-bold w-14">Sem</th>
+                            <th class="py-2 px-2.5 font-bold">Fechas y Fin de Semana</th>
+                            <th class="py-2 px-2 font-bold text-center w-14">Turno</th>
+                            <th class="py-2 px-2.5 font-bold">Vacaciones Pedidas / Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weeksTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Vista 2: Año Completo (12 meses de un vistazo) -->
+        <div id="yearOverviewWrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+    </main>
+
+    <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-medium max-w-xs sm:max-w-md">
+            <span id="toastIcon" class="text-lg">✅</span>
+            <span id="toastMessage">Acción completada</span>
+        </div>
+    </div>
+
+    <!-- MODAL: Configuración de GitHub JSON -->
+    <div id="githubModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🐙</span>
+                    <h3 class="font-bold text-base">Sincronizar con GitHub (datos.json)</h3>
+                </div>
+                <button onclick="closeGithubModal()" class="text-emerald-200 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <p class="text-slate-600 leading-relaxed">
+                    Conecta tu repositorio de GitHub para que las peticiones de vacaciones se guarden automáticamente en <strong>datos.json</strong>.
+                </p>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Usuario de GitHub (Owner)</label>
+                    <input type="text" id="ghOwnerInput" placeholder="ej: juanperez" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nombre del Repositorio</label>
+                    <input type="text" id="ghRepoInput" placeholder="ej: vacaciones-2027" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ruta del archivo JSON</label>
+                    <input type="text" id="ghPathInput" value="datos.json" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Personal Access Token (Contents: Read & Write)</label>
+                    <input type="password" id="ghTokenInput" placeholder="github_pat_..." class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between">
+                <button onclick="disconnectGithub()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">Desconectar</button>
+                <div class="flex gap-2">
+                    <button onclick="closeGithubModal()" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer">Cancelar</button>
+                    <button onclick="saveGithubConfig()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg cursor-pointer">Guardar y Conectar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PIN de Administrador -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">🔒 PIN de Administrador</h3>
+                <button onclick="closePinModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600">Introduce el PIN de administrador (por defecto <strong>2027</strong>):</p>
+                <input type="password" id="adminPinInput" placeholder="PIN" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg font-extrabold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" onkeydown="if(event.key==='Enter') verifyAdminPin()">
+                <p id="pinErrorMsg" class="hidden text-xs font-semibold text-red-600 text-center">PIN incorrecto.</p>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closePinModal()" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer">Cancelar</button>
+                <button onclick="verifyAdminPin()" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-lg cursor-pointer">Desbloquear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Selector de compañeros para una semana (Solo Admin) -->
+    <div id="weekPickerModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="weekPickerTitle" class="font-bold text-base">Peticiones de la semana</h3>
+                    <p id="weekPickerSubtitle" class="text-xs text-slate-300 mt-0.5"></p>
+                </div>
+                <button onclick="closeWeekPickerModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div id="weekPickerList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+                <button onclick="closeWeekPickerModal()" class="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-lg cursor-pointer">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Historial / Log -->
+    <div id="logModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">📜 Historial de Movimientos</h3>
+                <button onclick="closeLogModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div id="logListContainer" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between">
+                <button onclick="requireAdmin(clearLogs)" class="px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">Borrar historial</button>
+                <button onclick="closeLogModal()" class="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-lg cursor-pointer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Editar Equipo y Contraseñas -->
+    <div id="teamModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">🔑 Gestionar Equipo y Contraseñas</h3>
+                    <p class="text-[11px] text-slate-400">Las claves se guardan cifradas (SHA-256) en datos.json</p>
+                </div>
+                <button onclick="closeTeamModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div id="teamInputsContainer" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between">
+                <button onclick="addMember()" class="px-3 py-2 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg cursor-pointer">+ Añadir persona</button>
+                <div class="flex gap-2">
+                    <button onclick="closeTeamModal()" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer">Cancelar</button>
+                    <button onclick="saveTeamNames()" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-lg cursor-pointer">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Sorteo de Semana en Conflicto -->
+    <div id="lotteryModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-red-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🎲</span>
+                    <h3 class="font-bold text-base">Sorteo de Semana en Conflicto</h3>
+                </div>
+                <button onclick="closeLotteryModal()" class="text-red-100 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5">
+                <p id="lotteryWeekInfo" class="text-xs font-semibold text-slate-600 mb-3"></p>
+                <p class="text-xs text-slate-600 mb-3">
+                    Hay más de 2 compañeros apuntados. El sistema elegirá <strong>2 ganadores al azar</strong> (pasarán a Azul) y retirará el resto:
+                </p>
+                <div id="lotteryCandidates" class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5 mb-4"></div>
+                <div id="lotteryResultBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-center mb-3">
+                    <div class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">🎉 Ganadores del Sorteo</div>
+                    <div id="lotteryWinnersText" class="text-sm font-extrabold text-blue-950"></div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeLotteryModal()" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer">Cerrar</button>
+                <button id="runLotteryBtn" onclick="executeLottery()" class="px-4 py-2 text-xs font-bold bg-red-600 hover:bg-red-500 text-white rounded-lg shadow cursor-pointer">
+                    🎲 Ejecutar Sorteo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Exportar / Importar / Reiniciar -->
+    <div id="dataModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Excel, Copias y Reinicio</h3>
+                <button onclick="closeDataModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <button onclick="exportToCSV()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                    📊 Descargar Excel (.CSV)
+                </button>
+                <button onclick="exportToJSON()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                    💾 Guardar Copia (.JSON)
+                </button>
+                <label class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer border border-slate-300">
+                    📂 Cargar Copia (.JSON)
+                    <input type="file" accept=".json" onchange="importFromJSON(event)" class="hidden">
+                </label>
+                <hr class="border-slate-200 my-2">
+                <button onclick="requireAdmin(confirmReset)" class="w-full py-2 px-4 bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-xs rounded-xl border border-red-200 cursor-pointer">
+                    🗑️ Borrar todas las reservas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CALENDARIO 2027 (RITMO 7x7 + BLOQUEOS MARZO Y DICIEMBRE)
+        // =========================================================================
+        const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+        function get7x7ShiftForDate(dateObj) {
+            const utc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+            const jan1 = Date.UTC(2027, 0, 1);
+            const dayIndex = Math.floor((utc - jan1) / 86400000);
+            if (dayIndex < 3) return 'T';
+            const cycleIdx = Math.floor((dayIndex - 3) / 7);
+            if (cycleIdx % 2 === 0) return 'D';
+            const workBlockNum = Math.floor(cycleIdx / 2);
+            return (workBlockNum % 2 === 0) ? 'T' : 'M';
+        }
+
+        function isRestrictedDate(dateObj) {
+            const m = dateObj.getMonth();
+            const d = dateObj.getDate();
+            if (m === 2 && d >= 1 && d <= 19) return true;
+            if (m === 11 && d >= 22) return true;
+            return false;
+        }
+
+        function build2027Weeks() {
+            const weeks = [];
+            let cur = new Date(2027, 0, 1);
+            let weekCounter = 1;
+            let prevMonth = 0;
+
+            while (cur.getFullYear() === 2027) {
+                const days = [];
+                let temp = new Date(cur);
+                while (temp.getFullYear() === 2027) {
+                    const jsDay = temp.getDay();
+                    const monSunIdx = jsDay === 0 ? 6 : jsDay - 1;
+                    days.push({
+                        dayNum: temp.getDate(),
+                        month: temp.getMonth(),
+                        monSunIdx: monSunIdx,
+                        shift: get7x7ShiftForDate(temp),
+                        restricted: isRestrictedDate(temp)
+                    });
+                    if (monSunIdx === 6) {
+                        temp.setDate(temp.getDate() + 1);
+                        break;
+                    }
+                    temp.setDate(temp.getDate() + 1);
+                }
+
+                const firstDay = days[0];
+                const lastDay = days[days.length - 1];
+                const hasMonthChange = days.some((d, idx) => idx > 0 && d.month !== days[idx - 1].month);
+                const startsNewMonth = (weekCounter === 1) || (firstDay.month !== prevMonth) || hasMonthChange;
+                const displayMonth = hasMonthChange ? lastDay.month : firstDay.month;
+
+                const shiftCounts = { M: 0, T: 0, D: 0 };
+                days.forEach(d => shiftCounts[d.shift]++);
+                let mainShift = 'D';
+                if (shiftCounts.M >= shiftCounts.T && shiftCounts.M >= shiftCounts.D) mainShift = 'M';
+                else if (shiftCounts.T >= shiftCounts.M && shiftCounts.T >= shiftCounts.D) mainShift = 'T';
+
+                const sat = days.find(d => d.monSunIdx === 5);
+                const sun = days.find(d => d.monSunIdx === 6);
+                let weekendText = '';
+                if (sat && sun) {
+                    weekendText = sat.month === sun.month
+                        ? `Sáb ${sat.dayNum} y Dom ${sun.dayNum} ${MONTHS_SHORT[sun.month]}`
+                        : `Sáb ${sat.dayNum} ${MONTHS_SHORT[sat.month]} / Dom ${sun.dayNum} ${MONTHS_SHORT[sun.month]}`;
+                } else if (sat) {
+                    weekendText = `Sáb ${sat.dayNum} ${MONTHS_SHORT[sat.month]}`;
+                } else if (sun) {
+                    weekendText = `Dom ${sun.dayNum} ${MONTHS_SHORT[sun.month]}`;
+                }
+
+                let rangeText = '';
+                if (firstDay.month === lastDay.month) {
+                    rangeText = `Semana del ${firstDay.dayNum} al ${lastDay.dayNum} de ${MONTHS_ES[firstDay.month]}`;
+                } else {
+                    rangeText = `Semana del ${firstDay.dayNum} de ${MONTHS_ES[firstDay.month]} al ${lastDay.dayNum} de ${MONTHS_ES[lastDay.month]}`;
+                }
+
+                let restrictedReason = '';
+                if (days.some(d => d.month === 2 && d.dayNum >= 1 && d.dayNum <= 19)) {
+                    restrictedReason = 'Bloqueado (1 al 19 de marzo)';
+                } else if (days.some(d => d.month === 11 && d.dayNum >= 22)) {
+                    restrictedReason = 'Bloqueado (desde el 22 de diciembre)';
+                }
+
+                weeks.push({
+                    id: `W${String(weekCounter).padStart(2, '0')}`,
+                    num: weekCounter,
+                    days,
+                    mainShift,
+                    hasMonthChange,
+                    startsNewMonth,
+                    displayMonth,
+                    rangeText,
+                    weekendText,
+                    restrictedReason
+                });
+
+                prevMonth = lastDay.month;
+                cur = temp;
+                weekCounter++;
+            }
+            return weeks;
+        }
+
+        const WEEKS_2027 = build2027Weeks();
+
+        function isWeekBlocked(w) {
+            return w.mainShift === 'D' || Boolean(w.restrictedReason);
+        }
+
+        // =========================================================================
+        // 2. ESTADO DE LA APLICACIÓN, CIFRADO SHA-256 Y SINCRONIZACIÓN GITHUB
+        // =========================================================================
+        const STORAGE_KEY = 'cuadrante_vacaciones_2027_v2';
+        const GH_CONFIG_KEY = 'cuadrante_gh_config_v1';
+        let isAdminUnlocked = false;
+        let pendingAdminAction = null;
+
+        async function sha256Hex(str) {
+            const data = new TextEncoder().encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function isSha256Hash(val) {
+            return typeof val === 'string' && /^[a-f0-9]{64}$/i.test(val);
+        }
+
+        let ghConfig = {
+            owner: '',
+            repo: '',
+            path: 'datos.json',
+            token: ''
+        };
+        let lastKnownSha = null;
+
+        let appState = {
+            members: [
+                '20647 - Cambón',
+                '22715 - M. Silla',
+                '23057 - Edu',
+                '814187 - Paula',
+                '814005 - José Gil',
+                '814087 - Alfonso',
+                '813727 - Alós',
+                '814263 - Miguel M.',
+                '23241 - Esther',
+                '23146 - Jacobo',
+                '23164 - Alicia'
+            ],
+            passwords: {
+                '20647': '',
+                '22715': '',
+                '23057': '',
+                '814187': '',
+                '814005': '',
+                '814087': '',
+                '813727': '',
+                '814263': '',
+                '23241': '',
+                '23146': '',
+                '23164': ''
+            },
+            bookings: {},
+            logs: [],
+            activeUser: -1,
+            filter: 'ALL',
+            viewMode: 'TABLE'
+        };
+
+        const DEFAULT_PLAIN_PASSWORDS = {
+            '20647': '6471',
+            '22715': '7152',
+            '23057': '0573',
+            '814187': '1874',
+            '814005': '0055',
+            '814087': '0876',
+            '813727': '7277',
+            '814263': '2638',
+            '23241': '2419',
+            '23146': '1460',
+            '23164': '1641'
+        };
+
+        async function ensureHashedPasswords() {
+            for (const [code, plain] of Object.entries(DEFAULT_PLAIN_PASSWORDS)) {
+                if (!appState.passwords[code]) {
+                    appState.passwords[code] = await sha256Hex(plain);
+                } else if (!isSha256Hash(appState.passwords[code])) {
+                    appState.passwords[code] = await sha256Hex(appState.passwords[code]);
+                }
+            }
+            for (const [code, val] of Object.entries(appState.passwords)) {
+                if (val && !isSha256Hash(val)) {
+                    appState.passwords[code] = await sha256Hex(val);
+                }
+            }
+        }
+
+        function setSyncBadge(status, text) {
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusText');
+            if (!dot || !label) return;
+            label.textContent = text;
+            dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+                status === 'ok' ? 'bg-emerald-400' :
+                status === 'syncing' ? 'bg-amber-400 animate-pulse' :
+                status === 'error' ? 'bg-red-500' : 'bg-slate-400'
+            );
+        }
+
+        function encodeData(obj) {
+            const jsonStr = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeData(str) {
+            let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return JSON.parse(new TextDecoder().decode(bytes));
+        }
+
+        function sanitizeBookings(rawBookings) {
+            const clean = {};
+            if (!rawBookings || typeof rawBookings !== 'object') return clean;
+            WEEKS_2027.forEach(w => {
+                if (!isWeekBlocked(w) && Array.isArray(rawBookings[w.id])) {
+                    clean[w.id] = rawBookings[w.id];
+                }
+            });
+            return clean;
+        }
+
+        function loadInitialState() {
+            try {
+                const savedGh = localStorage.getItem(GH_CONFIG_KEY);
+                if (savedGh) ghConfig = { ...ghConfig, ...JSON.parse(savedGh) };
+            } catch (e) {}
+
+            try {
+                const hash = window.location.hash;
+                if (hash && hash.startsWith('#data=')) {
+                    const parsed = decodeData(hash.slice(6));
+                    if (Array.isArray(parsed.members)) appState.members = parsed.members;
+                    if (parsed.passwords && typeof parsed.passwords === 'object') appState.passwords = { ...appState.passwords, ...parsed.passwords };
+                    if (parsed.bookings) appState.bookings = sanitizeBookings(parsed.bookings);
+                    if (Array.isArray(parsed.logs)) appState.logs = parsed.logs;
+                    if (parsed.gh && parsed.gh.owner && parsed.gh.repo) {
+                        ghConfig = { ...ghConfig, ...parsed.gh };
+                        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+                    }
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        members: appState.members,
+                        passwords: appState.passwords,
+                        bookings: appState.bookings,
+                        logs: appState.logs
+                    }));
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.members)) appState.members = parsed.members;
+                    if (parsed.passwords && typeof parsed.passwords === 'object') appState.passwords = { ...appState.passwords, ...parsed.passwords };
+                    if (parsed.bookings) appState.bookings = sanitizeBookings(parsed.bookings);
+                    if (Array.isArray(parsed.logs)) appState.logs = parsed.logs;
+                }
+            } catch (e) {}
+        }
+
+        async function pullFromGithub(manual = false) {
+            if (!ghConfig.owner || !ghConfig.repo) {
+                setSyncBadge('local', 'Local');
+                return;
+            }
+            setSyncBadge('syncing', 'Sincronizando...');
+            try {
+                const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path || 'datos.json'}?t=${Date.now()}`;
+                const headers = { 'Accept': 'application/vnd.github+json' };
+                if (ghConfig.token) headers['Authorization'] = `Bearer ${ghConfig.token}`;
+
+                const res = await fetch(url, { headers });
+                if (res.status === 404) {
+                    setSyncBadge('ok', 'GitHub (nuevo)');
+                    if (ghConfig.token) await pushToGithub();
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const data = await res.json();
+                lastKnownSha = data.sha;
+                const cleanB64 = (data.content || '').replace(/\n/g, '');
+                const bin = atob(cleanB64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const remoteState = JSON.parse(new TextDecoder().decode(bytes));
+
+                if (Array.isArray(remoteState.members)) appState.members = remoteState.members;
+                if (remoteState.passwords && typeof remoteState.passwords === 'object') {
+                    appState.passwords = { ...appState.passwords, ...remoteState.passwords };
+                }
+                if (remoteState.bookings) appState.bookings = sanitizeBookings(remoteState.bookings);
+                if (Array.isArray(remoteState.logs)) appState.logs = remoteState.logs;
+
+                await ensureHashedPasswords();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    members: appState.members,
+                    passwords: appState.passwords,
+                    bookings: appState.bookings,
+                    logs: appState.logs
+                }));
+
+                setSyncBadge('ok', 'GitHub Sync');
+                renderAll();
+                if (manual) showToast('Cuadrante actualizado desde GitHub', '🔄');
+            } catch (err) {
+                setSyncBadge('error', 'Error GitHub');
+                if (manual) showToast('No se pudo leer datos.json de GitHub', '⚠️');
+            }
+        }
+
+        async function pushToGithub() {
+            if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) return;
+            setSyncBadge('syncing', 'Guardando...');
+            try {
+                const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path || 'datos.json'}`;
+                const headers = {
+                    'Accept': 'application/vnd.github+json',
+                    'Authorization': `Bearer ${ghConfig.token}`,
+                    'Content-Type': 'application/json'
+                };
+
+                const checkRes = await fetch(`${url}?t=${Date.now()}`, { headers });
+                if (checkRes.ok) {
+                    const existing = await checkRes.json();
+                    lastKnownSha = existing.sha;
+                }
+
+                const payloadObj = {
+                    updatedAt: new Date().toISOString(),
+                    members: appState.members,
+                    passwords: appState.passwords,
+                    bookings: appState.bookings,
+                    logs: appState.logs
+                };
+                const jsonStr = JSON.stringify(payloadObj, null, 2);
+                const bytes = new TextEncoder().encode(jsonStr);
+                let bin = '';
+                bytes.forEach(b => bin += String.fromCharCode(b));
+                const contentB64 = btoa(bin);
+
+                const body = {
+                    message: `Actualización cuadrante vacaciones (${new Date().toLocaleString('es-ES')})`,
+                    content: contentB64
+                };
+                if (lastKnownSha) body.sha = lastKnownSha;
+
+                const putRes = await fetch(url, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+                if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+                const putData = await putRes.json();
+                if (putData.content && putData.content.sha) lastKnownSha = putData.content.sha;
+                setSyncBadge('ok', 'GitHub Sync');
+            } catch (err) {
+                setSyncBadge('error', 'Error al guardar');
+                showToast('Error al guardar en GitHub (revisa Token)', '⚠️');
+            }
+        }
+
+        function saveToCloud() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                members: appState.members,
+                passwords: appState.passwords,
+                bookings: appState.bookings,
+                logs: appState.logs
+            }));
+            pushToGithub();
+        }
+
+        function addLogEntry(text) {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const stamp = `${pad(now.getDate())}/${pad(now.getMonth() + 1)} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            appState.logs.unshift({ time: stamp, text });
+            if (appState.logs.length > 80) appState.logs.length = 80;
+        }
+
+        // =========================================================================
+        // 3. INICIO DE SESIÓN Y CONTROL DE PERMISOS
+        // =========================================================================
+        async function loginWithCode() {
+            const code = document.getElementById('employeeCodeInput').value.trim();
+            const pass = document.getElementById('employeePassInput').value.trim();
+            const errEl = document.getElementById('loginErrorMsg');
+
+            if (!code) {
+                errEl.textContent = 'Introduce tu número de empleado.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            await ensureHashedPasswords();
+
+            if (code === '2027' || code.toLowerCase() === 'admin') {
+                if (pass && pass !== '2027') {
+                    errEl.textContent = 'Contraseña de administrador incorrecta.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                isAdminUnlocked = true;
+                appState.activeUser = -1;
+                errEl.classList.add('hidden');
+                document.getElementById('loginOverlay').classList.add('hidden');
+                renderAll();
+                showToast('Sesión iniciada como Administrador', '🔓');
+                return;
+            }
+
+            const memberIdx = appState.members.findIndex(m => m.split('-')[0].trim() === code);
+            if (memberIdx === -1) {
+                errEl.textContent = 'Número de empleado no encontrado.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const expectedHash = appState.passwords[code];
+            const inputHash = await sha256Hex(pass);
+            if (!expectedHash || inputHash !== expectedHash) {
+                errEl.textContent = 'Número de empleado o contraseña incorrectos.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            isAdminUnlocked = false;
+            appState.activeUser = memberIdx;
+            errEl.classList.add('hidden');
+            document.getElementById('loginOverlay').classList.add('hidden');
+            renderAll();
+            showToast(`Bienvenido, ${appState.members[memberIdx]}`, '👋');
+        }
+
+        function logoutUser() {
+            isAdminUnlocked = false;
+            appState.activeUser = -1;
+            document.getElementById('employeeCodeInput').value = '';
+            document.getElementById('employeePassInput').value = '';
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            setTimeout(() => document.getElementById('employeeCodeInput').focus(), 50);
+        }
+
+        function changeActiveUser(val) {
+            if (!isAdminUnlocked) return;
+            appState.activeUser = parseInt(val, 10);
+            renderAll();
+        }
+
+        // =========================================================================
+        // 4. LÓGICA DE PETICIONES Y NAVEGACIÓN
+        // =========================================================================
+        function getMemberBookingCount(memberIdx) {
+            let count = 0;
+            WEEKS_2027.forEach(w => {
+                if (!isWeekBlocked(w)) {
+                    const list = appState.bookings[w.id] || [];
+                    if (list.includes(memberIdx)) count++;
+                }
+            });
+            return count;
+        }
+
+        function toggleBooking(weekId, memberIdx) {
+            const w = WEEKS_2027.find(x => x.id === weekId);
+            if (!w || isWeekBlocked(w)) return;
+
+            if (!isAdminUnlocked && memberIdx !== appState.activeUser) {
+                showToast('Solo puedes gestionar tus propias vacaciones', '🔒');
+                return;
+            }
+
+            if (!appState.bookings[weekId]) appState.bookings[weekId] = [];
+            const list = appState.bookings[weekId];
+            const pos = list.indexOf(memberIdx);
+            const memberName = appState.members[memberIdx] || `Compañero ${memberIdx + 1}`;
+
+            if (pos > -1) {
+                list.splice(pos, 1);
+                addLogEntry(`${memberName} dejó libre Sem ${w.num} (${w.rangeText})`);
+                showToast(`${memberName} se quitó de Sem ${w.num}`, '↩️');
+            } else {
+                const currentCount = getMemberBookingCount(memberIdx);
+                if (currentCount >= 4) {
+                    showToast(`${memberName} ya tiene 4/4 semanas pedidas`, '⚠️');
+                    return;
+                }
+                list.push(memberIdx);
+                addLogEntry(`${memberName} pidió Sem ${w.num} (${w.rangeText})`);
+                showToast(
+                    list.length >= 3
+                        ? `Sem ${w.num} en conflicto (${list.length}/2): negociar o sortear`
+                        : `${memberName} apuntado en Sem ${w.num} (${currentCount + 1}/4)`,
+                    list.length >= 3 ? '🤝' : '✅'
+                );
+            }
+
+            saveToCloud();
+            renderAll();
+            if (currentPickerWeekId === weekId) renderWeekPickerModal();
+        }
+
+        function setViewMode(mode) {
+            appState.viewMode = mode;
+            const btnTable = document.getElementById('view-TABLE');
+            const btnYear = document.getElementById('view-YEAR');
+            const tableWrap = document.getElementById('compactTableWrapper');
+            const yearWrap = document.getElementById('yearOverviewWrapper');
+
+            if (mode === 'YEAR') {
+                btnYear.className = 'px-2.5 py-1 rounded-lg font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer';
+                btnTable.className = 'px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                tableWrap.classList.add('hidden');
+                yearWrap.classList.remove('hidden');
+            } else {
+                btnTable.className = 'px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer';
+                btnYear.className = 'px-2.5 py-1 rounded-lg font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer';
+                yearWrap.classList.add('hidden');
+                tableWrap.classList.remove('hidden');
+            }
+            renderAll();
+        }
+
+        function setFilter(f) {
+            appState.filter = f;
+            ['ALL', 'FREE', 'MINE', 'CONFLICT'].forEach(key => {
+                const btn = document.getElementById(`filter-${key}`);
+                if (!btn) return;
+                if (key === f) {
+                    btn.className = key === 'CONFLICT'
+                        ? 'px-2.5 py-1 rounded-lg font-semibold bg-red-600 text-white transition cursor-pointer'
+                        : key === 'FREE'
+                        ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition cursor-pointer'
+                        : 'px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white transition cursor-pointer';
+                } else {
+                    btn.className = key === 'CONFLICT'
+                        ? 'px-2.5 py-1 rounded-lg font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition cursor-pointer'
+                        : key === 'FREE'
+                        ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer'
+                        : 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                }
+            });
+            renderAll();
+        }
+
+        function scrollToMonth(monthIdx) {
+            if (appState.viewMode === 'YEAR') {
+                const card = document.getElementById(`year-month-${monthIdx}`);
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+            if (appState.filter !== 'ALL') {
+                setFilter('ALL');
+            }
+            setTimeout(() => {
+                const el = document.getElementById(`month-anchor-${monthIdx}`);
+                if (el) {
+                    const y = el.getBoundingClientRect().top + window.scrollY - 120;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                }
+            }, 30);
+        }
+
+        function jumpToWeekFromYear(weekId) {
+            setViewMode('TABLE');
+            if (appState.filter !== 'ALL') setFilter('ALL');
+            setTimeout(() => {
+                const row = document.getElementById(`week-row-${weekId}`);
+                if (row) {
+                    const y = row.getBoundingClientRect().top + window.scrollY - 125;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                    row.classList.add('ring-2', 'ring-blue-500');
+                    setTimeout(() => row.classList.remove('ring-2', 'ring-blue-500'), 1600);
+                }
+            }, 40);
+        }
+
+        // =========================================================================
+        // 5. RENDERIZADO DE LA INTERFAZ (LISTA COMPACTA + AÑO COMPLETO)
+        // =========================================================================
+        function renderAll() {
+            const adminBar = document.getElementById('adminToolbar');
+            const loggedLabel = document.getElementById('loggedUserLabel');
+            if (isAdminUnlocked) {
+                adminBar.classList.remove('hidden');
+                const actingText = appState.activeUser >= 0 && appState.members[appState.activeUser]
+                    ? ` · Actuando como: ${appState.members[appState.activeUser]}`
+                    : ' · Modo supervisión';
+                loggedLabel.textContent = `Administrador${actingText}`;
+            } else {
+                adminBar.classList.add('hidden');
+                const myName = appState.members[appState.activeUser] || '';
+                const myCount = appState.activeUser >= 0 ? getMemberBookingCount(appState.activeUser) : 0;
+                loggedLabel.textContent = myName ? `${myName} · ${myCount}/4 semanas pedidas` : '';
+            }
+
+            const sel = document.getElementById('activeUserSelect');
+            if (sel) {
+                sel.innerHTML = `<option value="-1" ${appState.activeUser === -1 ? 'selected' : ''}>-- Ninguno --</option>` +
+                    appState.members.map((m, idx) => {
+                        const c = getMemberBookingCount(idx);
+                        return `<option value="${idx}" ${appState.activeUser === idx ? 'selected' : ''}>${m} (${c}/4)</option>`;
+                    }).join('');
+            }
+
+            let freeWeeks = 0;
+            let conflictCount = 0;
+            WEEKS_2027.forEach(w => {
+                if (!isWeekBlocked(w)) {
+                    const len = (appState.bookings[w.id] || []).length;
+                    if (len < 2) freeWeeks++;
+                    if (len >= 3) conflictCount++;
+                }
+            });
+
+            document.getElementById('count-all').textContent = WEEKS_2027.length;
+            document.getElementById('count-free').textContent = freeWeeks;
+            document.getElementById('count-conflict').textContent = conflictCount;
+            document.getElementById('count-mine').textContent = appState.activeUser >= 0 ? getMemberBookingCount(appState.activeUser) : 0;
+
+            if (appState.viewMode === 'YEAR') {
+                renderYearOverview();
+            } else {
+                renderTableBody();
+            }
+        }
+
+        function renderYearOverview() {
+            const container = document.getElementById('yearOverviewWrapper');
+            let html = '';
+
+            for (let m = 0; m < 12; m++) {
+                const monthWeeks = WEEKS_2027.filter(w => w.displayMonth === m);
+                html += `
+                    <div id="year-month-${m}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                        <div class="bg-slate-800 text-white px-3 py-2 flex items-center justify-between">
+                            <span class="font-extrabold text-xs uppercase tracking-wider">${MONTHS_ES[m]} 2027</span>
+                            <span class="text-[10px] text-slate-300 font-semibold">${monthWeeks.length} sem.</span>
+                        </div>
+                        <div class="p-2.5 space-y-1.5 flex-1">
+                `;
+
+                monthWeeks.forEach(w => {
+                    const blocked = isWeekBlocked(w);
+                    const list = blocked ? [] : (appState.bookings[w.id] || []);
+                    const isMine = appState.activeUser >= 0 && list.includes(appState.activeUser);
+
+                    if (appState.filter === 'FREE' && (blocked || list.length >= 2)) return;
+                    if (appState.filter === 'MINE' && !isMine) return;
+                    if (appState.filter === 'CONFLICT' && (blocked || list.length < 3)) return;
+
+                    let cardCls = 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-100 text-emerald-950';
+                    let statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Libre (0/2)</span>`;
+
+                    if (w.mainShift === 'D') {
+                        cardCls = 'bg-amber-50/80 border-amber-200 text-amber-900 opacity-75';
+                        statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">Descanso</span>`;
+                    } else if (w.restrictedReason) {
+                        cardCls = 'bg-slate-100 border-slate-300 text-slate-600 opacity-75';
+                        statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-300 text-slate-800">Cerrada</span>`;
+                    } else if (list.length >= 3) {
+                        cardCls = 'bg-red-50 border-red-300 hover:bg-red-100 text-red-950';
+                        statusTag = `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white">Conflicto (${list.length}/2)</span>`;
+                    } else if (list.length === 2) {
+                        cardCls = 'bg-blue-100/80 border-blue-300 hover:bg-blue-100 text-blue-950';
+                        statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">Completa (2/2)</span>`;
+                    } else if (list.length === 1) {
+                        cardCls = 'bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-950';
+                        statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-600 text-white">1 plaza (1/2)</span>`;
+                    }
+
+                    const namesShort = list.map(idx => {
+                        const full = appState.members[idx] || '';
+                        return full.includes('-') ? full.split('-')[1].trim() : full;
+                    }).join(', ');
+
+                    html += `
+                        <button onclick="jumpToWeekFromYear('${w.id}')" class="w-full text-left p-2 rounded-lg border transition cursor-pointer flex flex-col gap-1 ${cardCls} ${isMine ? 'ring-2 ring-amber-400' : ''}">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-extrabold text-[11px]">Sem ${w.num} · ${w.days[0].dayNum}-${w.days[w.days.length - 1].dayNum} ${MONTHS_SHORT[w.displayMonth]}</span>
+                                ${statusTag}
+                            </div>
+                            <div class="flex items-center justify-between text-[10px]">
+                                <span class="opacity-80">${w.weekendText}</span>
+                                <span class="font-bold">Turno ${w.mainShift}</span>
+                            </div>
+                            ${namesShort ? `<div class="text-[10px] font-semibold truncate pt-0.5 border-t border-black/10">👥 ${namesShort}</div>` : ''}
+                        </button>
+                    `;
+                });
+
+                html += `</div></div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderTableBody() {
+            const tbody = document.getElementById('weeksTableBody');
+            let html = '';
+
+            WEEKS_2027.forEach(w => {
+                const blocked = isWeekBlocked(w);
+                const list = blocked ? [] : (appState.bookings[w.id] || []);
+                const isMine = appState.activeUser >= 0 && list.includes(appState.activeUser);
+
+                if (appState.filter === 'FREE' && (blocked || list.length >= 2)) return;
+                if (appState.filter === 'MINE' && !isMine) return;
+                if (appState.filter === 'CONFLICT' && (blocked || list.length < 3)) return;
+
+                if (w.startsNewMonth) {
+                    html += `
+                        <tr id="month-anchor-${w.displayMonth}" class="bg-slate-100 border-y border-slate-300">
+                            <td colspan="4" class="py-1.5 px-3 font-extrabold text-[11px] uppercase tracking-wider text-slate-700">
+                                📅 ${MONTHS_ES[w.displayMonth]} 2027
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                let shiftBadge = '';
+                if (w.mainShift === 'M') shiftBadge = `<span class="inline-block px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-extrabold text-[11px] border border-sky-200">M</span>`;
+                else if (w.mainShift === 'T') shiftBadge = `<span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold text-[11px] border border-indigo-200">T</span>`;
+                else shiftBadge = `<span class="inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold text-[11px] border border-amber-300">D</span>`;
+
+                let rowBg = 'bg-white hover:bg-slate-50';
+                if (w.mainShift === 'D') rowBg = 'bg-amber-50/50';
+                else if (w.restrictedReason) rowBg = 'bg-slate-100/80';
+                else if (list.length >= 3) rowBg = 'bg-red-50/60';
+                else if (list.length > 0) rowBg = 'bg-blue-50/40';
+
+                let actionCellHtml = '';
+                if (w.mainShift === 'D') {
+                    actionCellHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">Descanso 7x7 (No se piden)</span>`;
+                } else if (w.restrictedReason) {
+                    actionCellHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200 text-slate-700 border border-slate-300">🚫 ${w.restrictedReason}</span>`;
+                } else {
+                    const isConflict = list.length >= 3;
+                    const chipBg = isConflict ? 'bg-red-600 text-white border-red-700' : 'bg-blue-600 text-white border-blue-700';
+
+                    const chips = list.map(mIdx => {
+                        const name = appState.members[mIdx] || `Compañero ${mIdx + 1}`;
+                        const canRemove = isAdminUnlocked || mIdx === appState.activeUser;
+                        const removeBtn = canRemove
+                            ? `<button onclick="toggleBooking('${w.id}', ${mIdx})" class="ml-1 hover:bg-black/20 rounded-full w-4 h-4 inline-flex items-center justify-center font-bold cursor-pointer" title="Quitar">×</button>`
+                            : '';
+                        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border shadow-2xs ${chipBg}">${name}${removeBtn}</span>`;
+                    }).join(' ');
+
+                    let userActionBtn = '';
+                    if (appState.activeUser >= 0) {
+                        const myCount = getMemberBookingCount(appState.activeUser);
+                        if (isMine) {
+                            userActionBtn = `<button onclick="toggleBooking('${w.id}', ${appState.activeUser})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">Quitar mi semana</button>`;
+                        } else if (myCount < 4) {
+                            userActionBtn = `<button onclick="toggleBooking('${w.id}', ${appState.activeUser})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs transition cursor-pointer">+ Pedir (${myCount}/4)</button>`;
+                        } else {
+                            userActionBtn = `<span class="text-[10px] font-bold text-slate-400 px-2 py-0.5 bg-slate-100 rounded">Cupo 4/4 completo</span>`;
+                        }
+                    }
+
+                    let adminBtns = '';
+                    if (isAdminUnlocked) {
+                        adminBtns += `<button onclick="openWeekPickerModal('${w.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">+/- Equipo</button>`;
+                        if (isConflict) {
+                            adminBtns += `<button onclick="openLotteryModal('${w.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-red-600 hover:bg-red-500 text-white shadow animate-pulse transition cursor-pointer">🎲 Sortear (${list.length}/2)</button>`;
+                        }
+                    } else if (isConflict) {
+                        adminBtns += `<span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-red-100 text-red-800 border border-red-300">🤝 Negociar (${list.length}/2)</span>`;
+                    }
+
+                    actionCellHtml = `
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1">${chips || '<span class="text-emerald-700 font-medium text-[11px]">Libre (0/2)</span>'}</div>
+                            <div class="flex flex-wrap items-center gap-1.5">${userActionBtn}${adminBtns}</div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <tr id="week-row-${w.id}" class="${rowBg} transition-colors">
+                        <td class="py-2 px-2.5 font-extrabold text-slate-900 whitespace-nowrap">Sem ${w.num}</td>
+                        <td class="py-2 px-2.5">
+                            <div class="font-bold text-slate-900">${w.rangeText}</div>
+                            <div class="text-[11px] text-slate-500 font-medium">${w.weekendText}</div>
+                        </td>
+                        <td class="py-2 px-2 text-center">${shiftBadge}</td>
+                        <td class="py-2 px-2.5">${actionCellHtml}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html || `<tr><td colspan="4" class="py-8 text-center text-slate-500 font-medium">No hay semanas que coincidan con este filtro.</td></tr>`;
+        }
+
+        // =========================================================================
+        // 6. MODALES (GITHUB JSON, PIN, PICKER, HISTORIAL, EQUIPO, SORTEO, DATOS)
+        // =========================================================================
+        function openGithubModal() {
+            document.getElementById('ghOwnerInput').value = ghConfig.owner || '';
+            document.getElementById('ghRepoInput').value = ghConfig.repo || '';
+            document.getElementById('ghPathInput').value = ghConfig.path || 'datos.json';
+            document.getElementById('ghTokenInput').value = ghConfig.token || '';
+            document.getElementById('githubModal').classList.remove('hidden');
+        }
+
+        function closeGithubModal() {
+            document.getElementById('githubModal').classList.add('hidden');
+        }
+
+        async function saveGithubConfig() {
+            ghConfig.owner = document.getElementById('ghOwnerInput').value.trim();
+            ghConfig.repo = document.getElementById('ghRepoInput').value.trim();
+            ghConfig.path = document.getElementById('ghPathInput').value.trim() || 'datos.json';
+            ghConfig.token = document.getElementById('ghTokenInput').value.trim();
+            localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+            closeGithubModal();
+            await pullFromGithub(true);
+        }
+
+        function disconnectGithub() {
+            ghConfig = { owner: '', repo: '', path: 'datos.json', token: '' };
+            localStorage.removeItem(GH_CONFIG_KEY);
+            setSyncBadge('local', 'Local');
+            closeGithubModal();
+            showToast('Desconectado de GitHub', '🔌');
+        }
+
+        function requireAdmin(actionFn) {
+            if (isAdminUnlocked) {
+                actionFn();
+                return;
+            }
+            pendingAdminAction = actionFn;
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('pinErrorMsg').classList.add('hidden');
+            document.getElementById('pinModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminPinInput').focus(), 50);
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+            pendingAdminAction = null;
+        }
+
+        function verifyAdminPin() {
+            const val = document.getElementById('adminPinInput').value.trim();
+            if (val === '2027') {
+                isAdminUnlocked = true;
+                closePinModal();
+                renderAll();
+                if (typeof pendingAdminAction === 'function') {
+                    const fn = pendingAdminAction;
+                    pendingAdminAction = null;
+                    fn();
+                }
+            } else {
+                document.getElementById('pinErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        let currentPickerWeekId = null;
+        function openWeekPickerModal(weekId) {
+            if (!isAdminUnlocked) return;
+            currentPickerWeekId = weekId;
+            const w = WEEKS_2027.find(x => x.id === weekId);
+            if (!w) return;
+            document.getElementById('weekPickerTitle').textContent = `Sem ${w.num} · ${w.rangeText}`;
+            document.getElementById('weekPickerSubtitle').textContent = `${w.weekendText} · Turno ${w.mainShift}`;
+            renderWeekPickerModal();
+            document.getElementById('weekPickerModal').classList.remove('hidden');
+        }
+
+        function closeWeekPickerModal() {
+            document.getElementById('weekPickerModal').classList.add('hidden');
+            currentPickerWeekId = null;
+        }
+
+        function renderWeekPickerModal() {
+            if (!currentPickerWeekId) return;
+            const list = appState.bookings[currentPickerWeekId] || [];
+            const container = document.getElementById('weekPickerList');
+            container.innerHTML = appState.members.map((m, idx) => {
+                const selected = list.includes(idx);
+                const count = getMemberBookingCount(idx);
+                return `
+                    <button onclick="toggleBooking('${currentPickerWeekId}', ${idx})" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${selected ? 'bg-blue-600 text-white border-blue-700' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}">
+                        <span>${m}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] ${selected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">
+                            ${selected ? '✓ Apuntado' : `Pedir (${count}/4)`}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openLogModal() {
+            const container = document.getElementById('logListContainer');
+            if (!appState.logs.length) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aún no hay movimientos registrados.</p>`;
+            } else {
+                container.innerHTML = appState.logs.map(l => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs flex items-start justify-between gap-2">
+                        <span class="text-slate-800 font-medium">${l.text}</span>
+                        <span class="text-[10px] font-bold text-slate-400 shrink-0">${l.time}</span>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('logModal').classList.remove('hidden');
+        }
+
+        function closeLogModal() {
+            document.getElementById('logModal').classList.add('hidden');
+        }
+
+        function clearLogs() {
+            appState.logs = [];
+            saveToCloud();
+            openLogModal();
+            showToast('Historial borrado', '🗑️');
+        }
+
+        function openTeamModal() {
+            const container = document.getElementById('teamInputsContainer');
+            container.innerHTML = appState.members.map((m, idx) => {
+                const code = m.split('-')[0].trim();
+                const hasPass = Boolean(appState.passwords[code]);
+                return `
+                    <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                        <input type="text" data-member-idx="${idx}" value="${m}" class="team-name-input flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" placeholder="Código - Nombre">
+                        <input type="text" data-pass-idx="${idx}" value="" class="team-pass-input w-28 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center text-slate-800" placeholder="${hasPass ? '•••• (Nueva)' : 'Nueva clave'}">
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('teamModal').classList.remove('hidden');
+        }
+
+        function closeTeamModal() {
+            document.getElementById('teamModal').classList.add('hidden');
+        }
+
+        function addMember() {
+            const container = document.getElementById('teamInputsContainer');
+            const idx = container.querySelectorAll('.team-name-input').length;
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200';
+            div.innerHTML = `
+                <input type="text" data-member-idx="${idx}" value="" class="team-name-input flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" placeholder="Ej: 24001 - Nuevo">
+                <input type="text" data-pass-idx="${idx}" value="" class="team-pass-input w-28 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center text-slate-800" placeholder="Clave">
+            `;
+            container.appendChild(div);
+        }
+
+        async function saveTeamNames() {
+            const nameInputs = document.querySelectorAll('.team-name-input');
+            const passInputs = document.querySelectorAll('.team-pass-input');
+            const updatedMembers = [];
+
+            for (let i = 0; i < nameInputs.length; i++) {
+                const nameVal = nameInputs[i].value.trim();
+                const passVal = passInputs[i].value.trim();
+                if (!nameVal) continue;
+                updatedMembers.push(nameVal);
+                const code = nameVal.split('-')[0].trim();
+                if (passVal) {
+                    appState.passwords[code] = await sha256Hex(passVal);
+                }
+            }
+
+            appState.members = updatedMembers;
+            await ensureHashedPasswords();
+            saveToCloud();
+            closeTeamModal();
+            renderAll();
+            showToast('Equipo y contraseñas cifradas guardadas', '🔑');
+        }
+
+        let currentLotteryWeekId = null;
+        function openLotteryModal(weekId) {
+            const w = WEEKS_2027.find(x => x.id === weekId);
+            if (!w) return;
+            const list = appState.bookings[weekId] || [];
+            if (list.length < 3) return;
+
+            currentLotteryWeekId = weekId;
+            document.getElementById('lotteryWeekInfo').textContent = `Sem ${w.num} · ${w.rangeText} (${w.weekendText})`;
+            document.getElementById('lotteryCandidates').innerHTML = list.map(idx => `
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    <span>${appState.members[idx]}</span>
+                </div>
+            `).join('');
+            document.getElementById('lotteryResultBox').classList.add('hidden');
+            document.getElementById('runLotteryBtn').classList.remove('hidden');
+            document.getElementById('lotteryModal').classList.remove('hidden');
+        }
+
+        function closeLotteryModal() {
+            document.getElementById('lotteryModal').classList.add('hidden');
+            currentLotteryWeekId = null;
+        }
+
+        function executeLottery() {
+            if (!currentLotteryWeekId) return;
+            const w = WEEKS_2027.find(x => x.id === currentLotteryWeekId);
+            const list = [...(appState.bookings[currentLotteryWeekId] || [])];
+            if (list.length < 3) return;
+
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+            }
+            const winners = list.slice(0, 2);
+            const losers = list.slice(2);
+            appState.bookings[currentLotteryWeekId] = winners;
+
+            const winnerNames = winners.map(i => appState.members[i]).join(' y ');
+            const loserNames = losers.map(i => appState.members[i]).join(', ');
+            addLogEntry(`🎲 Sorteo Sem ${w.num}: ganan ${winnerNames} (salen ${loserNames})`);
+
+            document.getElementById('lotteryWinnersText').textContent = winnerNames;
+            document.getElementById('lotteryResultBox').classList.remove('hidden');
+            document.getElementById('runLotteryBtn').classList.add('hidden');
+
+            saveToCloud();
+            renderAll();
+            showToast(`Sorteo Sem ${w.num} completado`, '🎉');
+        }
+
+        function openDataModal() {
+            document.getElementById('dataModal').classList.remove('hidden');
+        }
+
+        function closeDataModal() {
+            document.getElementById('dataModal').classList.add('hidden');
+        }
+
+        function copyShareLink() {
+            const payload = encodeData({
+                members: appState.members,
+                passwords: appState.passwords,
+                bookings: appState.bookings,
+                logs: appState.logs,
+                gh: ghConfig.owner && ghConfig.repo ? { owner: ghConfig.owner, repo: ghConfig.repo, path: ghConfig.path, token: ghConfig.token } : null
+            });
+            const shareUrl = `${window.location.origin}${window.location.pathname}#data=${payload}`;
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Enlace con datos copiado al portapapeles', '🔗');
+        }
+
+        function exportToCSV() {
+            const rows = [['Semana', 'Fechas', 'Fin de Semana', 'Turno', 'Estado', 'Vacaciones Pedidas']];
+            WEEKS_2027.forEach(w => {
+                const blocked = isWeekBlocked(w);
+                const list = blocked ? [] : (appState.bookings[w.id] || []);
+                const names = list.map(i => appState.members[i]).join(' | ');
+                let status = 'Libre';
+                if (w.mainShift === 'D') status = 'Descanso 7x7';
+                else if (w.restrictedReason) status = w.restrictedReason;
+                else if (list.length >= 3) status = 'Conflicto (+3)';
+                else if (list.length > 0) status = `Concedida (${list.length}/2)`;
+
+                rows.push([
+                    `Sem ${w.num}`,
+                    w.rangeText,
+                    w.weekendText,
+                    w.mainShift,
+                    status,
+                    names
+                ]);
+            });
+            const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Cuadrante_Vacaciones_2027.csv';
+            a.click();
+            showToast('Excel (.CSV) descargado', '📊');
+        }
+
+        function exportToJSON() {
+            const data = {
+                exportedAt: new Date().toISOString(),
+                members: appState.members,
+                passwords: appState.passwords,
+                bookings: appState.bookings,
+                logs: appState.logs
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'datos.json';
+            a.click();
+            showToast('Copia datos.json descargada', '💾');
+        }
+
+        function importFromJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.members)) appState.members = parsed.members;
+                    if (parsed.passwords && typeof parsed.passwords === 'object') appState.passwords = parsed.passwords;
+                    if (parsed.bookings) appState.bookings = sanitizeBookings(parsed.bookings);
+                    if (Array.isArray(parsed.logs)) appState.logs = parsed.logs;
+                    await ensureHashedPasswords();
+                    saveToCloud();
+                    closeDataModal();
+                    renderAll();
+                    showToast('Copia JSON restaurada correctamente', '📂');
+                } catch (err) {
+                    showToast('Archivo JSON no válido', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmReset() {
+            appState.bookings = {};
+            addLogEntry('🗑️ Administrador reinició todas las peticiones');
+            saveToCloud();
+            closeDataModal();
+            renderAll();
+            showToast('Todas las reservas han sido borradas', '🗑️');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = '✅') {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            el.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 7. ARRANQUE INICIAL
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadInitialState();
+            await ensureHashedPasswords();
+            renderAll();
+            if (ghConfig.owner && ghConfig.repo) {
+                pullFromGithub(false);
+            }
+            setTimeout(() => {
+                const input = document.getElementById('employeeCodeInput');
+                if (input) input.focus();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
