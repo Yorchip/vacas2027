@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T17:38:25.789Z",
+  "updatedAt": "2026-12-16T17:55:58.910Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -30,9 +30,16 @@
     "W26": [
       2,
       8
+    ],
+    "W36": [
+      2
     ]
   },
   "logs": [
+    {
+      "time": "16/12 18:55",
+      "text": "23057 - Edu pidió Sem 36 (Semana del 30 de Agosto al 5 de Septiembre)"
+    },
     {
       "time": "16/12 18:38",
       "text": "23241 - Esther pidió Sem 26 (Semana del 21 al 27 de Junio)"
