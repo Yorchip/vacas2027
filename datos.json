@@ -1,0 +1,31 @@
+{
+  "updatedAt": "2026-12-16T15:36:40.729Z",
+  "members": [
+    "20647 - Cambón",
+    "22715 - M. Silla",
+    "23057 - Edu",
+    "814187 - Paula",
+    "814005 - José Gil",
+    "814087 - Alfonso",
+    "813727 - Alós",
+    "814263 - Miguel M.",
+    "23241 - Esther",
+    "23146 - Jacobo",
+    "23164 - Alicia"
+  ],
+  "passwords": {
+    "20647": "82d2cacdab9235927203189d1b5311dc6d4d2238630158b42fb8278327571482",
+    "22715": "df27cf751748bbf207fe896ef818bf86e3dbbdb2b336969c5f0d010f9f378803",
+    "23057": "87372fa97d92ff606ae9b12b2753605129ff27c4efa7aad9d327b8c6f9721fd9",
+    "23146": "63d942da157a1ee4e0cf3f5bbf3984243788e786641466444cf3f5c2c604d41d",
+    "23164": "4cd31e5e6c407602bd01a4b2f9dd0ce7bbb7b654327fcb9edd55cf905fc92719",
+    "23241": "5078264a209e1ee0e3a8a46a11d840dfd1879500f7fd02aef1f8b6a2276a5be9",
+    "813727": "f909f56ccba0bb254383ada8c009bbe711af8772f4ece7a6876c81ca77680209",
+    "814005": "44370fa6b87e60068a64f71bf6f3b251318cbf00df4b7d29bf740c3cc6fcfada",
+    "814087": "cb206224f47ccddecc03f56781a5de7a458230a20f5d8e652059172464aa3258",
+    "814187": "952795a1f797b5c993ffc5d074b143eae036a499995e63f3dbd56ebba4e4ed9d",
+    "814263": "afd0df92f8c4c962f5d0a303b9cf4c620f52a2a8d4442cc777bb2b3f291b6e0d"
+  },
+  "bookings": {},
+  "logs": []
+}
