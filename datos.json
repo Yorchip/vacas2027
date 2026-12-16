@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T18:28:39.882Z",
+  "updatedAt": "2026-12-16T22:27:30.591Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -29,11 +29,16 @@
   "bookings": {
     "W26": [
       2,
-      8
+      8,
+      0
     ],
     "W36": []
   },
   "logs": [
+    {
+      "time": "16/12 23:27",
+      "text": "20647 - Cambón pidió Sem 26 (Semana del 21 al 27 de Junio)"
+    },
     {
       "time": "16/12 19:28",
       "text": "23057 - Edu dejó libre Sem 36 (Semana del 30 de Agosto al 5 de Septiembre)"
