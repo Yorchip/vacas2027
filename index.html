@@ -682,11 +682,20 @@
 
                 const res = await fetch(url, { headers });
                 if (res.status === 404) {
-                    setSyncBadge('ok', 'GitHub (nuevo)');
+                    const repoCheck = await fetch(`https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}`, { headers });
+                    if (!repoCheck.ok) {
+                        throw new Error(repoCheck.status === 401 ? '401: Token inválido' : '404: Repo no encontrado o Token sin acceso a vacas2027');
+                    }
+                    setSyncBadge('ok', 'GitHub (creando...)');
                     if (ghConfig.token) await pushToGithub();
                     return;
                 }
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    let detail = `HTTP ${res.status}`;
+                    if (res.status === 401) detail = '401: Token inválido o caducado';
+                    else if (res.status === 403) detail = '403: Falta permiso Contents (Read & Write)';
+                    throw new Error(detail);
+                }
 
                 const data = await res.json();
                 lastKnownSha = data.sha;
@@ -716,7 +725,7 @@
                 if (manual) showToast('Cuadrante actualizado desde GitHub', '🔄');
             } catch (err) {
                 setSyncBadge('error', 'Error GitHub');
-                if (manual) showToast('No se pudo leer datos.json de GitHub', '⚠️');
+                if (manual) showToast(`Error lectura → ${err.message}`, '⚠️');
             }
         }
 
