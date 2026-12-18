@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T17:16:03.443Z",
+  "updatedAt": "2026-12-18T17:16:04.332Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -32,11 +32,13 @@
       8
     ],
     "W36": [],
-    "W32": [
-      8
-    ]
+    "W32": []
   },
   "logs": [
+    {
+      "time": "18/12 18:16",
+      "text": "23241 - Esther dejó libre Sem 32 (Semana del 2 al 8 de Agosto)"
+    },
     {
       "time": "18/12 18:16",
       "text": "814263 - Miguel M. dejó libre Sem 32 (Semana del 2 al 8 de Agosto)"
