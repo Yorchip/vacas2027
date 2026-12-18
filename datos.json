@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T17:15:43.292Z",
+  "updatedAt": "2026-12-18T17:15:43.965Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -35,10 +35,15 @@
     "W32": [
       3,
       2,
-      4
+      4,
+      5
     ]
   },
   "logs": [
+    {
+      "time": "18/12 18:15",
+      "text": "814087 - Alfonso pidió Sem 32 (Semana del 2 al 8 de Agosto)"
+    },
     {
       "time": "18/12 18:15",
       "text": "814005 - José Gil pidió Sem 32 (Semana del 2 al 8 de Agosto)"
