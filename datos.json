@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T17:15:46.840Z",
+  "updatedAt": "2026-12-18T17:15:48.235Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -40,10 +40,15 @@
       6,
       7,
       8,
-      9
+      9,
+      10
     ]
   },
   "logs": [
+    {
+      "time": "18/12 18:15",
+      "text": "23164 - Alicia pidió Sem 32 (Semana del 2 al 8 de Agosto)"
+    },
     {
       "time": "18/12 18:15",
       "text": "23146 - Jacobo pidió Sem 32 (Semana del 2 al 8 de Agosto)"
