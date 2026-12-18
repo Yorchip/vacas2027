@@ -368,6 +368,9 @@
                 <button onclick="exportToCSV()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
                     📊 Descargar Excel (.CSV)
                 </button>
+                <button onclick="exportToICS()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                    📅 Exportar a Google Calendar (Todo 2027 .ICS)
+                </button>
                 <button onclick="exportToJSON()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
                     💾 Guardar Copia (.JSON)
                 </button>
@@ -1533,6 +1536,108 @@
             a.download = 'Cuadrante_Vacaciones_2027.csv';
             a.click();
             showToast('Excel (.CSV) descargado', '📊');
+        }
+
+        function exportToICS() {
+            const fmtDate = (d) => {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}${m}${day}`;
+            };
+            const shiftLabel = {
+                M: 'Trabajo · Mañanas (M)',
+                T: 'Trabajo · Tardes (T)'
+            };
+
+            const events = [];
+            let cur = new Date(2027, 0, 1); // Todo el año: 1 de enero de 2027
+            const endYear = new Date(2027, 11, 31);
+
+            let blockStart = new Date(cur);
+            let blockShift = get7x7ShiftForDate(cur);
+
+            while (cur <= endYear) {
+                const next = new Date(cur);
+                next.setDate(next.getDate() + 1);
+                const nextShift = next <= endYear ? get7x7ShiftForDate(next) : null;
+
+                if (nextShift !== blockShift) {
+                    if (blockShift === 'M' || blockShift === 'T') {
+                        events.push({
+                            start: new Date(blockStart),
+                            end: new Date(next), // DTEND en eventos de día completo es exclusivo
+                            shift: blockShift
+                        });
+                    }
+                    blockStart = new Date(next);
+                    blockShift = nextShift;
+                }
+                cur = next;
+            }
+
+            const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const lines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Cuadrante Vacaciones 2027//ES',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'X-WR-CALNAME:Trabajo 2027 (8x6)'
+            ];
+
+            events.forEach((ev, idx) => {
+                lines.push('BEGIN:VEVENT');
+                lines.push(`UID:trabajo-2027-${idx}-${fmtDate(ev.start)}@vacas2027`);
+                lines.push(`DTSTAMP:${nowStamp}`);
+                lines.push(`DTSTART;VALUE=DATE:${fmtDate(ev.start)}`);
+                lines.push(`DTEND;VALUE=DATE:${fmtDate(ev.end)}`);
+                lines.push(`SUMMARY:${shiftLabel[ev.shift]}`);
+                lines.push(`DESCRIPTION:Bloque de trabajo del cuadrante 2027 (8x6 con inversión de abril)`);
+                lines.push('END:VEVENT');
+            });
+
+            lines.push('END:VCALENDAR');
+
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Trabajo_2027_Google_Calendar.ics';
+            a.click();
+            showToast('Archivo .ICS de todo 2027 descargado', '📅');
+        }
+                cur = next;
+            }
+
+            const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const lines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Cuadrante Vacaciones 2027//ES',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'X-WR-CALNAME:Cuadrante 2027 (Mar-Dic)'
+            ];
+
+            events.forEach((ev, idx) => {
+                lines.push('BEGIN:VEVENT');
+                lines.push(`UID:cuadrante-2027-${idx}-${fmtDate(ev.start)}@vacas2027`);
+                lines.push(`DTSTAMP:${nowStamp}`);
+                lines.push(`DTSTART;VALUE=DATE:${fmtDate(ev.start)}`);
+                lines.push(`DTEND;VALUE=DATE:${fmtDate(ev.end)}`);
+                lines.push(`SUMMARY:${shiftLabel[ev.shift]}`);
+                lines.push(`DESCRIPTION:Cuadrante 2027 (8x6 con inversión de abril)`);
+                lines.push('END:VEVENT');
+            });
+
+            lines.push('END:VCALENDAR');
+
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Cuadrante_2027_Mar_Dic.ics';
+            a.click();
+            showToast('Archivo .ICS listo para Google Calendar', '📅');
         }
 
         function exportToJSON() {
