@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T17:15:55.649Z",
+  "updatedAt": "2026-12-18T17:15:57.292Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -38,11 +38,14 @@
       6,
       7,
       8,
-      9,
       10
     ]
   },
   "logs": [
+    {
+      "time": "18/12 18:15",
+      "text": "23146 - Jacobo dejó libre Sem 32 (Semana del 2 al 8 de Agosto)"
+    },
     {
       "time": "18/12 18:15",
       "text": "23057 - Edu dejó libre Sem 32 (Semana del 2 al 8 de Agosto)"
