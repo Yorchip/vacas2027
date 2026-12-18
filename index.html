@@ -1606,39 +1606,6 @@
             a.click();
             showToast('Archivo .ICS de todo 2027 descargado', '📅');
         }
-                cur = next;
-            }
-
-            const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-            const lines = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Cuadrante Vacaciones 2027//ES',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                'X-WR-CALNAME:Cuadrante 2027 (Mar-Dic)'
-            ];
-
-            events.forEach((ev, idx) => {
-                lines.push('BEGIN:VEVENT');
-                lines.push(`UID:cuadrante-2027-${idx}-${fmtDate(ev.start)}@vacas2027`);
-                lines.push(`DTSTAMP:${nowStamp}`);
-                lines.push(`DTSTART;VALUE=DATE:${fmtDate(ev.start)}`);
-                lines.push(`DTEND;VALUE=DATE:${fmtDate(ev.end)}`);
-                lines.push(`SUMMARY:${shiftLabel[ev.shift]}`);
-                lines.push(`DESCRIPTION:Cuadrante 2027 (8x6 con inversión de abril)`);
-                lines.push('END:VEVENT');
-            });
-
-            lines.push('END:VCALENDAR');
-
-            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'Cuadrante_2027_Mar_Dic.ics';
-            a.click();
-            showToast('Archivo .ICS listo para Google Calendar', '📅');
-        }
 
         function exportToJSON() {
             const data = {
