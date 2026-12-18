@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T20:42:10.325Z",
+  "updatedAt": "2026-12-18T17:15:37.144Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -31,9 +31,16 @@
       2,
       8
     ],
-    "W36": []
+    "W36": [],
+    "W32": [
+      3
+    ]
   },
   "logs": [
+    {
+      "time": "18/12 18:15",
+      "text": "814187 - Paula pidió Sem 32 (Semana del 2 al 8 de Agosto)"
+    },
     {
       "time": "17/12 21:42",
       "text": "20647 - Cambón dejó libre Sem 26 (Semana del 21 al 27 de Junio)"
