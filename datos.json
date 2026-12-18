@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T20:01:53.141Z",
+  "updatedAt": "2026-12-18T20:02:10.557Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -35,9 +35,16 @@
     "W36": [],
     "W48": [
       1
+    ],
+    "W28": [
+      1
     ]
   },
   "logs": [
+    {
+      "time": "18/12 21:02",
+      "text": "22715 - M. Silla pidió Sem 28 (Semana del 5 al 11 de Julio)"
+    },
     {
       "time": "18/12 21:01",
       "text": "22715 - M. Silla pidió Sem 48 (Semana del 22 al 28 de Noviembre)"
