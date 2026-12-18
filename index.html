@@ -368,9 +368,6 @@
                 <button onclick="exportToCSV()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
                     📊 Descargar Excel (.CSV)
                 </button>
-                <button onclick="exportToICS()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
-                    📅 Exportar a Google Calendar (Todo 2027 .ICS)
-                </button>
                 <button onclick="exportToJSON()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer">
                     💾 Guardar Copia (.JSON)
                 </button>
@@ -396,17 +393,16 @@
         function get7x7ShiftForDate(dateObj) {
             const utc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
             const jan1 = Date.UTC(2027, 0, 1);
-            const dayIndex = Math.round((utc - jan1) / 86400000);
-            // Tramo 1: Del 1 de enero (dayIndex 0) al 18 de abril (dayIndex 107)
-            // 1,2,3 ene (T) | 4-10 ene (D, 7 días) | 11-17 ene (M, 7 días) | 18-24 ene (D, 7 días) | 25-31 ene (T, 7 días) ...
+            const dayIndex = Math.floor((utc - jan1) / 86400000);
+
+            // Tramo 1: Del 1 de enero (dayIndex 0) al 18 de abril (dayIndex 107) -> Cadencia 8x6
+            // 1,2,3 ene (T) | 4-9 ene (D) | 10-17 ene (M) | 18-23 ene (D) | 24-31 ene (T) ...
             // ... 29 mar - 4 abr (D, incluye 1,2,3,4 abr) | 5-12 abr (M, 8 días) | 13-18 abr (D, 6 días)
             if (dayIndex < 108) {
                 if (dayIndex < 3) return 'T';
-                if (dayIndex >= 94 && dayIndex <= 101) return 'M'; // 5 al 12 de abril (M)
-                if (dayIndex >= 102) return 'D'; // 13 al 18 de abril (D)
-                const offset = dayIndex - 3; // 0 = lunes 4 de enero (inicio de 7 días D)
+                const offset = dayIndex - 3; // 0 = lunes 4 de enero (inicio de 6 días D)
                 const cyclePos = offset % 14;
-                if (cyclePos < 7) return 'D';
+                if (cyclePos < 6) return 'D';
                 const workBlock = Math.floor(offset / 14);
                 return (workBlock % 2 === 0) ? 'M' : 'T';
             }
@@ -1537,75 +1533,6 @@
             a.download = 'Cuadrante_Vacaciones_2027.csv';
             a.click();
             showToast('Excel (.CSV) descargado', '📊');
-        }
-
-        function exportToICS() {
-            const fmtDate = (d) => {
-                const y = d.getFullYear();
-                const m = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${y}${m}${day}`;
-            };
-            const shiftLabel = {
-                M: 'Trabajo · Mañanas (M)',
-                T: 'Trabajo · Tardes (T)'
-            };
-
-            const events = [];
-            let cur = new Date(2027, 0, 1); // Todo el año: 1 de enero de 2027
-            const endYear = new Date(2027, 11, 31);
-
-            let blockStart = new Date(cur);
-            let blockShift = get7x7ShiftForDate(cur);
-
-            while (cur <= endYear) {
-                const next = new Date(cur);
-                next.setDate(next.getDate() + 1);
-                const nextShift = next <= endYear ? get7x7ShiftForDate(next) : null;
-
-                if (nextShift !== blockShift) {
-                    if (blockShift === 'M' || blockShift === 'T') {
-                        events.push({
-                            start: new Date(blockStart),
-                            end: new Date(next), // DTEND en eventos de día completo es exclusivo
-                            shift: blockShift
-                        });
-                    }
-                    blockStart = new Date(next);
-                    blockShift = nextShift;
-                }
-                cur = next;
-            }
-
-            const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-            const lines = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Cuadrante Vacaciones 2027//ES',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                'X-WR-CALNAME:Trabajo 2027 (8x6)'
-            ];
-
-            events.forEach((ev, idx) => {
-                lines.push('BEGIN:VEVENT');
-                lines.push(`UID:trabajo-2027-${idx}-${fmtDate(ev.start)}@vacas2027`);
-                lines.push(`DTSTAMP:${nowStamp}`);
-                lines.push(`DTSTART;VALUE=DATE:${fmtDate(ev.start)}`);
-                lines.push(`DTEND;VALUE=DATE:${fmtDate(ev.end)}`);
-                lines.push(`SUMMARY:${shiftLabel[ev.shift]}`);
-                lines.push(`DESCRIPTION:Bloque de trabajo del cuadrante 2027 (8x6 con inversión de abril)`);
-                lines.push('END:VEVENT');
-            });
-
-            lines.push('END:VCALENDAR');
-
-            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'Trabajo_2027_Google_Calendar.ics';
-            a.click();
-            showToast('Archivo .ICS de todo 2027 descargado', '📅');
         }
 
         function exportToJSON() {
