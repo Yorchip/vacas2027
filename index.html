@@ -527,22 +527,23 @@
             return w.mainShift === 'D' || Boolean(w.restrictedReason);
         }
 
-        // =========================================================================
-        // 2. ESTADO DE LA APLICACIÓN, CIFRADO SHA-256 Y SINCRONIZACIÓN GITHUB
-        // =========================================================================
-        const STORAGE_KEY = 'cuadrante_vacaciones_2027_v2';
-        const GH_CONFIG_KEY = 'cuadrante_gh_config_v1';
-        let isAdminUnlocked = false;
-        let pendingAdminAction = null;
-
-        async function sha256Hex(str) {
-            const data = new TextEncoder().encode(str);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        function isSummerUnlimited(w) {
+            return w.displayMonth === 6 || w.displayMonth === 7; // Julio (6) y Agosto (7): sin límite de 2
         }
 
         function isSha256Hash(val) {
             return typeof val === 'string' && /^[a-f0-9]{64}$/i.test(val);
+        }
+
+        const STORAGE_KEY = 'cuadrante_vacaciones_2027_state';
+        const GH_CONFIG_KEY = 'cuadrante_vacaciones_2027_gh_config';
+        let isAdminUnlocked = false;
+
+        async function sha256Hex(message) {
+            const msgBuffer = new TextEncoder().encode(String(message));
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
         let ghConfig = {
@@ -955,11 +956,12 @@
                 }
                 list.push(memberIdx);
                 addLogEntry(`${memberName} pidió Sem ${w.num} (${w.rangeText})`);
+                const unlimited = isSummerUnlimited(w);
                 showToast(
-                    list.length >= 3
+                    (!unlimited && list.length >= 3)
                         ? `Sem ${w.num} en conflicto (${list.length}/2): negociar o sortear`
                         : `${memberName} apuntado en Sem ${w.num} (${currentCount + 1}/4)`,
-                    list.length >= 3 ? '🤝' : '✅'
+                    (!unlimited && list.length >= 3) ? '🤝' : '✅'
                 );
             }
 
@@ -1078,8 +1080,9 @@
             WEEKS_2027.forEach(w => {
                 if (!isWeekBlocked(w)) {
                     const len = (appState.bookings[w.id] || []).length;
-                    if (len < 2) freeWeeks++;
-                    if (len >= 3) conflictCount++;
+                    const unlimited = isSummerUnlimited(w);
+                    if (unlimited || len < 2) freeWeeks++;
+                    if (!unlimited && len >= 3) conflictCount++;
                 }
             });
 
@@ -1112,15 +1115,18 @@
 
                 monthWeeks.forEach(w => {
                     const blocked = isWeekBlocked(w);
+                    const unlimited = isSummerUnlimited(w);
                     const list = blocked ? [] : (appState.bookings[w.id] || []);
                     const isMine = appState.activeUser >= 0 && list.includes(appState.activeUser);
 
-                    if (appState.filter === 'FREE' && (blocked || list.length >= 2)) return;
+                    if (appState.filter === 'FREE' && (blocked || (!unlimited && list.length >= 2))) return;
                     if (appState.filter === 'MINE' && !isMine) return;
-                    if (appState.filter === 'CONFLICT' && (blocked || list.length < 3)) return;
+                    if (appState.filter === 'CONFLICT' && (blocked || unlimited || list.length < 3)) return;
 
                     let cardCls = 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-100 text-emerald-950';
-                    let statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Libre (0/2)</span>`;
+                    let statusTag = unlimited
+                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Libre (${list.length} · ∞)</span>`
+                        : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Libre (0/2)</span>`;
 
                     if (w.mainShift === 'D') {
                         cardCls = 'bg-amber-50/80 border-amber-200 text-amber-900 opacity-75';
@@ -1128,13 +1134,16 @@
                     } else if (w.restrictedReason) {
                         cardCls = 'bg-slate-100 border-slate-300 text-slate-600 opacity-75';
                         statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-300 text-slate-800">Cerrada</span>`;
-                    } else if (list.length >= 3) {
+                    } else if (unlimited && list.length > 0) {
+                        cardCls = 'bg-blue-100/80 border-blue-300 hover:bg-blue-100 text-blue-950';
+                        statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">Sin límite (${list.length})</span>`;
+                    } else if (!unlimited && list.length >= 3) {
                         cardCls = 'bg-red-50 border-red-300 hover:bg-red-100 text-red-950';
                         statusTag = `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white">Conflicto (${list.length}/2)</span>`;
-                    } else if (list.length === 2) {
+                    } else if (!unlimited && list.length === 2) {
                         cardCls = 'bg-blue-100/80 border-blue-300 hover:bg-blue-100 text-blue-950';
                         statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">Completa (2/2)</span>`;
-                    } else if (list.length === 1) {
+                    } else if (!unlimited && list.length === 1) {
                         cardCls = 'bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-950';
                         statusTag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-600 text-white">1 plaza (1/2)</span>`;
                     }
@@ -1171,12 +1180,13 @@
 
             WEEKS_2027.forEach(w => {
                 const blocked = isWeekBlocked(w);
+                const unlimited = isSummerUnlimited(w);
                 const list = blocked ? [] : (appState.bookings[w.id] || []);
                 const isMine = appState.activeUser >= 0 && list.includes(appState.activeUser);
 
-                if (appState.filter === 'FREE' && (blocked || list.length >= 2)) return;
+                if (appState.filter === 'FREE' && (blocked || (!unlimited && list.length >= 2))) return;
                 if (appState.filter === 'MINE' && !isMine) return;
-                if (appState.filter === 'CONFLICT' && (blocked || list.length < 3)) return;
+                if (appState.filter === 'CONFLICT' && (blocked || unlimited || list.length < 3)) return;
 
                 if (w.startsNewMonth) {
                     html += `
@@ -1196,7 +1206,7 @@
                 let rowBg = 'bg-white hover:bg-slate-50';
                 if (w.mainShift === 'D') rowBg = 'bg-amber-50/50';
                 else if (w.restrictedReason) rowBg = 'bg-slate-100/80';
-                else if (list.length >= 3) rowBg = 'bg-red-50/60';
+                else if (!unlimited && list.length >= 3) rowBg = 'bg-red-50/60';
                 else if (list.length > 0) rowBg = 'bg-blue-50/40';
 
                 let actionCellHtml = '';
@@ -1205,7 +1215,7 @@
                 } else if (w.restrictedReason) {
                     actionCellHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200 text-slate-700 border border-slate-300">🚫 ${w.restrictedReason}</span>`;
                 } else {
-                    const isConflict = list.length >= 3;
+                    const isConflict = !unlimited && list.length >= 3;
                     const chipBg = isConflict ? 'bg-red-600 text-white border-red-700' : 'bg-blue-600 text-white border-blue-700';
 
                     const chips = list.map(mIdx => {
@@ -1239,9 +1249,13 @@
                         adminBtns += `<span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-red-100 text-red-800 border border-red-300">🤝 Negociar (${list.length}/2)</span>`;
                     }
 
+                    const emptyLabel = unlimited
+                        ? '<span class="text-emerald-700 font-medium text-[11px]">Sin límite (0)</span>'
+                        : '<span class="text-emerald-700 font-medium text-[11px]">Libre (0/2)</span>';
+
                     actionCellHtml = `
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <div class="flex flex-wrap items-center gap-1">${chips || '<span class="text-emerald-700 font-medium text-[11px]">Libre (0/2)</span>'}</div>
+                            <div class="flex flex-wrap items-center gap-1">${chips || emptyLabel}</div>
                             <div class="flex flex-wrap items-center gap-1.5">${userActionBtn}${adminBtns}</div>
                         </div>
                     `;
@@ -1493,11 +1507,13 @@
             const rows = [['Semana', 'Fechas', 'Fin de Semana', 'Turno', 'Estado', 'Vacaciones Pedidas']];
             WEEKS_2027.forEach(w => {
                 const blocked = isWeekBlocked(w);
+                const unlimited = isSummerUnlimited(w);
                 const list = blocked ? [] : (appState.bookings[w.id] || []);
                 const names = list.map(i => appState.members[i]).join(' | ');
                 let status = 'Libre';
                 if (w.mainShift === 'D') status = 'Descanso 7x7';
                 else if (w.restrictedReason) status = w.restrictedReason;
+                else if (unlimited) status = `Sin límite (${list.length})`;
                 else if (list.length >= 3) status = 'Conflicto (+3)';
                 else if (list.length > 0) status = `Concedida (${list.length}/2)`;
 
