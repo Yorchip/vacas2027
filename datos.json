@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T20:03:07.799Z",
+  "updatedAt": "2026-12-27T18:55:57.970Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -27,23 +27,30 @@
     "814263": "afd0df92f8c4c962f5d0a303b9cf4c620f52a2a8d4442cc777bb2b3f291b6e0d"
   },
   "bookings": {
+    "W09": [
+      1
+    ],
     "W26": [
       2,
       8
+    ],
+    "W28": [
+      1
     ],
     "W32": [],
     "W36": [],
     "W48": [
       1
     ],
-    "W28": [
-      1
-    ],
-    "W09": [
-      1
+    "W38": [
+      3
     ]
   },
   "logs": [
+    {
+      "time": "27/12 19:55",
+      "text": "814187 - Paula pidió Sem 38 (Semana del 13 al 19 de Septiembre)"
+    },
     {
       "time": "18/12 21:03",
       "text": "22715 - M. Silla pidió Sem 9 (Semana del 22 al 28 de Febrero)"
