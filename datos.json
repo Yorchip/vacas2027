@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T18:04:41.723Z",
+  "updatedAt": "2026-12-31T18:06:10.934Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -47,9 +47,16 @@
     ],
     "W42": [
       4
+    ],
+    "W34": [
+      4
     ]
   },
   "logs": [
+    {
+      "time": "31/12 19:06",
+      "text": "814005 - José Gil pidió Sem 34 (Semana del 16 al 22 de Agosto)"
+    },
     {
       "time": "31/12 19:04",
       "text": "814005 - José Gil pidió Sem 42 (Semana del 11 al 17 de Octubre)"
