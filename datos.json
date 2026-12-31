@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T18:55:57.970Z",
+  "updatedAt": "2026-12-31T17:53:34.886Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -32,21 +32,26 @@
     ],
     "W26": [
       2,
-      8
+      8,
+      4
     ],
     "W28": [
       1
     ],
     "W32": [],
     "W36": [],
-    "W48": [
-      1
-    ],
     "W38": [
       3
+    ],
+    "W48": [
+      1
     ]
   },
   "logs": [
+    {
+      "time": "31/12 18:53",
+      "text": "814005 - José Gil pidió Sem 26 (Semana del 21 al 27 de Junio)"
+    },
     {
       "time": "27/12 19:55",
       "text": "814187 - Paula pidió Sem 38 (Semana del 13 al 19 de Septiembre)"
