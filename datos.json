@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T17:16:44.980Z",
+  "updatedAt": "2027-01-01T17:17:02.580Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -48,7 +48,8 @@
       3
     ],
     "W42": [
-      4
+      4,
+      2
     ],
     "W48": [
       1
@@ -58,6 +59,10 @@
     ]
   },
   "logs": [
+    {
+      "time": "01/01 18:17",
+      "text": "23057 - Edu pidió Sem 42 (Semana del 11 al 17 de Octubre)"
+    },
     {
       "time": "01/01 18:16",
       "text": "23057 - Edu pidió Sem 50 (Semana del 6 al 12 de Diciembre)"
