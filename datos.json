@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T18:06:10.934Z",
+  "updatedAt": "2027-01-01T17:16:21.413Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -38,21 +38,27 @@
       1
     ],
     "W32": [],
-    "W36": [],
+    "W34": [
+      4
+    ],
+    "W36": [
+      2
+    ],
     "W38": [
       3
-    ],
-    "W48": [
-      1
     ],
     "W42": [
       4
     ],
-    "W34": [
-      4
+    "W48": [
+      1
     ]
   },
   "logs": [
+    {
+      "time": "01/01 18:16",
+      "text": "23057 - Edu pidió Sem 36 (Semana del 30 de Agosto al 5 de Septiembre)"
+    },
     {
       "time": "31/12 19:06",
       "text": "814005 - José Gil pidió Sem 34 (Semana del 16 al 22 de Agosto)"
