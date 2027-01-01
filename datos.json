@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T17:17:02.580Z",
+  "updatedAt": "2027-01-01T17:18:04.108Z",
   "members": [
     "20647 - Cambón",
     "22715 - M. Silla",
@@ -41,9 +41,7 @@
     "W34": [
       4
     ],
-    "W36": [
-      2
-    ],
+    "W36": [],
     "W38": [
       3
     ],
@@ -59,6 +57,10 @@
     ]
   },
   "logs": [
+    {
+      "time": "01/01 18:18",
+      "text": "23057 - Edu dejó libre Sem 36 (Semana del 30 de Agosto al 5 de Septiembre)"
+    },
     {
       "time": "01/01 18:17",
       "text": "23057 - Edu pidió Sem 42 (Semana del 11 al 17 de Octubre)"
